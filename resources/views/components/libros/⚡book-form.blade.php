@@ -1,0 +1,151 @@
+<?php
+
+use Livewire\Component;
+use Livewire\Attributes\Validate;
+use App\Models\Book;
+use App\Models\Author;
+use App\Models\Genre;
+
+new class extends Component
+{
+    // --- Colecciones para los Selects ---
+    public $authors = [];
+    public $genres = [];
+
+    // --- Campos de la tabla `books` ---
+    #[Validate('required|string|max:255')]
+    public string $title = '';
+
+    #[Validate('required|exists:authors,id')]
+    public $author_id = '';
+
+    #[Validate('required|integer|min:1')]
+    public int $total_copies = 1;
+
+    #[Validate('nullable|string|max:20')]
+    public string $isbn = '';
+
+    #[Validate('nullable|integer|min:1000|max:2100')]
+    public ?int $published_year = null;
+
+    // --- Campos de la tabla `book_details` ---
+    #[Validate('nullable|string')]
+    public string $summary = '';
+
+    #[Validate('nullable|string|max:50')]
+    public string $language = '';
+
+    #[Validate('nullable|integer|min:1')]
+    public ?int $page_count = null;
+
+    // --- Campos para `book_genre` ---
+    #[Validate('required|array|min:1', message: 'Debes seleccionar al menos un género.')]
+    public array $selectedGenres = [];
+
+    // mount() se ejecuta una sola vez al cargar la página
+    public function mount()
+    {
+        $this->authors = Author::orderBy('name')->get();
+        $this->genres = Genre::orderBy('name')->get();
+    }
+
+    public function save()
+    {
+        // 1. Validar todos los datos
+        $this->validate();
+
+        // 2. Ejecutar la transacción
+        DB::transaction(function () {
+            
+            // A. Crear el libro principal
+            $book = Book::create([
+                'title' => $this->title,
+                'author_id' => $this->author_id,
+                'isbn' => $this->isbn,
+                'published_year' => $this->published_year,
+                'total_copies' => $this->total_copies,
+                'available_copies' => $this->total_copies, // Al registrar, todas están disponibles
+            ]);
+
+            // B. Crear el detalle (Asegúrate de tener el método details() en el modelo Book)
+            $book->detail()->create([
+                'summary' => $this->summary,
+                'language' => $this->language,
+                'page_count' => $this->page_count,
+            ]);
+
+            // C. Sincronizar los géneros seleccionados en la tabla pivote
+            $book->genres()->sync($this->selectedGenres);
+        });
+
+        // 3. Redirigir al catálogo con éxito
+        $this->redirect(route('books.index'), navigate: true);
+    }
+};
+?>
+
+<div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+    
+    <div class="mb-8">
+        <flux:heading size="xl">Registrar Nuevo Libro</flux:heading>
+        <flux:subheading class="mb-4 text-zinc-800" >Ingresa la información general, los detalles físicos y clasifica el libro.</flux:subheading>
+    </div>
+
+    <form wire:submit="save" class="space-y-8" >
+        
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200 mb-4">
+            <h3 class="text-lg font-medium text-zinc-900 mb-4">Datos Principales</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <flux:input wire:model="title" label="Título del Libro" placeholder="Ej: Cien años de soledad" />
+
+                <flux:select wire:model="author_id" label="Autor" placeholder="Selecciona un autor...">
+                    @foreach($authors as $author)
+                        <flux:select.option value="{{ $author->id }}">{{ $author->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+
+                <flux:input wire:model="isbn" label="ISBN (Opcional)" placeholder="Ej: 978-3-16-148410-0" />
+                
+                <flux:input wire:model="published_year" type="number" label="Año de Publicación" placeholder="Ej: 1967" />
+                
+                <div class="md:col-span-2">
+                    <flux:input wire:model="total_copies" type="number" label="Copias Totales a Ingresar" description="¿Cuántos ejemplares físicos de este libro estás agregando a la biblioteca?" min="1" />
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200 mb-4">
+            <h3 class="text-lg font-medium text-zinc-900 mb-4">Detalles Extendidos</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="md:col-span-2">
+                    <flux:textarea wire:model="summary" label="Sinopsis / Resumen" rows="3" placeholder="Escribe un breve resumen del libro..." />
+                </div>
+
+                <flux:input wire:model="language" label="Idioma" placeholder="Ej: Español, Inglés..." />
+                
+                <flux:input wire:model="page_count" type="number" label="Cantidad de Páginas" placeholder="Ej: 417" />
+                
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200">
+            <h3 class="text-lg font-medium text-zinc-900 mb-4">Clasificación por Géneros</h3>
+            
+            <flux:checkbox.group wire:model="selectedGenres" label="Selecciona uno o más géneros">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
+                    @foreach($genres as $genre)
+                        <flux:checkbox value="{{ $genre->id }}" label="{{ $genre->name }}" />
+                    @endforeach
+                </div>
+            </flux:checkbox.group>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4">
+            <flux:button href="{{ route('books.index') }}" wire:navigate variant="ghost">Cancelar</flux:button>
+            <flux:button type="submit" variant="primary">Guardar Libro</flux:button>
+        </div>
+
+    </form>
+</div>
