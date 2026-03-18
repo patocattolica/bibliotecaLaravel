@@ -1,0 +1,34 @@
+
+   INFO  Seeding database.  
+
+  Database\Seeders\GenreSeeder ......... RUNNING  
+  Database\Seeders\GenreSeeder ...... 20 ms DONE  
+
+  Database\Seeders\AuthorSeeder ........ RUNNING  
+  Database\Seeders\AuthorSeeder ..... 24 ms DONE  
+
+  Database\Seeders\BookSeeder .......... RUNNING  
+
+   Illuminate\Database\UniqueConstraintViolationException 
+
+  SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint "books_isbn_unique"
+DETAIL:  Key (isbn)=(978-0-06-088328-7) already exists. (Connection: pgsql, Host: 127.0.0.1, Port: 5433, Database: dev, SQL: insert into "books" ("title", "isbn", "publication_year", "total_copies", "available_copies", "author_id", "updated_at", "created_at") values (Cien años de soledad, 978-0-06-088328-7, 1967, 3, 2, 1, 2026-03-17 21:38:08, 2026-03-17 21:38:08) returning "id")
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  1   vendor\laravel\framework\src\Illuminate\Database\Connection.php:425
+      PDOException::("SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint "books_isbn_unique"
+DETAIL:  Key (isbn)=(978-0-06-088328-7) already exists.")
+
+  2   vendor\laravel\framework\src\Illuminate\Database\Connection.php:425
+      PDOStatement::execute()
+
