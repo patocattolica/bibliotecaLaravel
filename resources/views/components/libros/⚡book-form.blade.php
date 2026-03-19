@@ -99,11 +99,22 @@ new class extends Component
                 
                 <flux:input wire:model="title" label="Título del Libro" placeholder="Ej: Cien años de soledad" />
 
-                <flux:select wire:model="author_id" label="Autor" placeholder="Selecciona un autor...">
-                    @foreach($authors as $author)
-                        <flux:select.option value="{{ $author->id }}">{{ $author->name }}</flux:select.option>
-                    @endforeach
-                </flux:select>
+                <div class="pt-6">
+                    <flux:label class="mb-2">Autor</flux:label>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1">
+                            <flux:select wire:model="author_id" placeholder="Selecciona un autor...">
+                                @foreach($authors as $author)
+                                    <flux:select.option value="{{ $author->id }}">{{ $author->name }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                        </div>
+
+                        <div class="shrink-0">
+                            <livewire:author.author-form />
+                        </div>
+                    </div>
+</div>
 
                 <flux:input wire:model="isbn" label="ISBN (Opcional)" placeholder="Ej: 978-3-16-148410-0" />
                 
@@ -128,18 +139,6 @@ new class extends Component
                 <flux:input wire:model="page_count" type="number" label="Cantidad de Páginas" placeholder="Ej: 417" />
                 
             </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200">
-            <h3 class="text-lg font-medium text-zinc-900 mb-4">Clasificación por Géneros</h3>
-            
-            <flux:checkbox.group wire:model="selectedGenres" label="Selecciona uno o más géneros">
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
-                    @foreach($genres as $genre)
-                        <flux:checkbox value="{{ $genre->id }}" label="{{ $genre->name }}" />
-                    @endforeach
-                </div>
-            </flux:checkbox.group>
         </div>
 
         <div class="flex justify-end gap-3 pt-4">
