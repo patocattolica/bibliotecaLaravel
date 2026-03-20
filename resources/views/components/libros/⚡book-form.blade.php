@@ -5,6 +5,7 @@ use Livewire\Attributes\Validate;
 use App\Models\Book;
 use App\Models\Author;
 use App\Models\Genre;
+use Livewire\Attributes\On;
 
 new class extends Component
 {
@@ -81,6 +82,26 @@ new class extends Component
         // 3. Redirigir al catálogo con éxito
         $this->redirect(route('books.index'), navigate: true);
     }
+
+    #[On('author-created')] 
+    public function refreshAuthors($newAuthorId)
+    {
+        // 1. Volvemos a consultar la base de datos para incluir al nuevo autor
+        $this->authors = Author::orderBy('name')->get();
+        
+        // 2. Asignamos el ID del nuevo autor al select para que quede seleccionado
+        $this->author_id = $newAuthorId;
+    }
+
+    #[On('genre-created')] 
+    public function refreshGenres($newGenreId)
+    {
+        // 1. Volvemos a consultar la base de datos para incluir al nuevo género
+        $this->genres = Genre::orderBy('name')->get();
+        
+        // 2. Asignamos el ID del nuevo género al select para que quede seleccionado
+        $this->selectedGenres = [$newGenreId];
+    }
 };
 ?>
 
@@ -114,11 +135,11 @@ new class extends Component
                             <livewire:author.author-form />
                         </div>
                     </div>
-</div>
+                </div>
 
-                <flux:input wire:model="isbn" label="ISBN (Opcional)" placeholder="Ej: 978-3-16-148410-0" />
+                <flux:input wire:model="isbn" label="ISBN (Opcional)" mask="999-99-99999-99-9" placeholder="Ej: 978-3-16-148410-0" />
                 
-                <flux:input wire:model="published_year" type="number" label="Año de Publicación" placeholder="Ej: 1967" />
+                <flux:input wire:model="published_year" type="number" label="Año de Publicación" placeholder="Ej: 1967" min="1000" max="2100" />
                 
                 <div class="md:col-span-2">
                     <flux:input wire:model="total_copies" type="number" label="Copias Totales a Ingresar" description="¿Cuántos ejemplares físicos de este libro estás agregando a la biblioteca?" min="1" />
@@ -141,10 +162,28 @@ new class extends Component
             </div>
         </div>
 
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200 mb-4 flex items-center justify-between">
+            <flux:fieldset>
+                <flux:legend>Géneros</flux:legend>
+                <flux:description>Selecciona los géneros a los que pertenece el libro.</flux:description>
+                <div class="flex gap-4 *:gap-x-2">
+                    @foreach($genres as $genre)
+                        <flux:checkbox wire:model="selectedGenres" value="{{ $genre->id }}" label="{{ $genre->name }}" />
+                    @endforeach
+                </div>
+            </flux:fieldset>
+
+            <div class="shrink-0">
+                <livewire:genres.genres-form />
+            </div>
+        </div>
+
         <div class="flex justify-end gap-3 pt-4">
             <flux:button href="{{ route('books.index') }}" wire:navigate variant="ghost">Cancelar</flux:button>
             <flux:button type="submit" variant="primary">Guardar Libro</flux:button>
         </div>
+
+        
 
     </form>
 </div>

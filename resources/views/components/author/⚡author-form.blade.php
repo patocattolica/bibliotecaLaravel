@@ -19,16 +19,15 @@ new class extends Component
     public function saveAuthor()
     {
         $this->validate();
-        Author::create([
+        $newAuthor = Author::create([
             'name' => $this->name,
             'nationality' => $this->nationality,
             'birth_date' => $this->birth_date,
             'biography' => $this->biography,
         ]);
         $this->reset();
-        $this->dispatch('author-created');
         Flux::modal('add-author')->close();
-        $this->redirect(route('books.create'), navigate: true);
+        $this->dispatch('author-created', newAuthorId: $newAuthor->id);
     }
 };
 ?>
